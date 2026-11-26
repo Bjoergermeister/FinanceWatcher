@@ -41,9 +41,21 @@
           </a>
         </th>
         <th>
-          <a href="{% get_sorting_url request 'next_payment' %}">
+          <a href="{% get_sorting_url request 'first_payment' %}">
             {% trans 'First payment' %}
+            <i class="fa fa-solid {{ request.GET|get_sorting_icon:'first_payment' }}"></i>
+          </a>
+        </th>
+        <th>
+          <a href="{% get_sorting_url request 'second_payment' %}">
+            {% trans 'Next payment' %}
             <i class="fa fa-solid {{ request.GET|get_sorting_icon:'next_payment' }}"></i>
+          </a>
+        </th>
+        <th>
+          <a href="{% get_sorting_url request 'status' %}">
+            {% trans 'Status' %}
+            <i class="fa fa-solid {{ request.GET|get_sorting_icon:'status' }}"></i>
           </a>
         </th>
         <th></th>
@@ -62,6 +74,16 @@
         <td>{{ recurrent_payment.frequency }}</td>
         <td>{{ recurrent_payment.prices.first.price }}&nbsp;&euro;</td>
         <td>{{ recurrent_payment.start_date|date:"d.m.Y" }}</td>
+        <td>{{ recurrent_payment.get_next_payment_date|date:"d.m.Y" }}</td>
+        <td>
+          {% if recurrent_payment.is_expired %}
+            <span class="badge bg-secondary px-2">{% trans 'Expired' %}</span>
+          {% elif recurrent_payment.is_expiring %}
+            <span class="badge bg-warning px-2">{% trans 'Expiring' %}</span>
+          {% else %}
+            <span class="badge bg-success px-2">{% trans 'Active' %}</span>
+          {% endif %}
+        </td>
         <td>
           <i
             class="fa fa-dollar-sign mr-2 clickable"

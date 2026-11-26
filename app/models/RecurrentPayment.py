@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from enum import StrEnum
 from typing import Any, Dict
 
@@ -9,6 +10,8 @@ from django.forms.models import model_to_dict
 from app.models.User import User
 from app.models.Brand import Brand
 from app.models.Group import Group
+
+from app.utils.dates import add_to_date, DateUnits
 
 class RecurrentPaymentFrequencies(StrEnum):
     DAILY = "daily"
@@ -39,6 +42,27 @@ class RecurrentPayment(models.Model):
             return False
 
         return self.prices.last().valid_through is not None
+
+    @property
+    def is_active(self: RecurrentPayment) -> bool:
+        return self.is_expired is False and self.is_expiring is False
+
+    @property
+    def get_next_payment_date(self: RecurrentPayment) -> date | None:
+        last_payment = self.bills.all().first()
+        if last_payment is None:
+            return None
+
+        date_unit = DateUnits.DAY
+        if self.frequency == RecurrentPaymentFrequencies.WEEKLY:
+            date_unit = DateUnits.WEEK
+        if self.frequency == RecurrentPaymentFrequencies.MONTHLY:
+            date_unit = DateUnits.MONTH
+        if self.frequency == RecurrentPaymentFrequencies.YEARLY:
+            date_unit = DateUnits.YEAR
+
+        return add_to_date(last_payment.date, date_unit, 1)
+
     def to_json(self: RecurrentPayment) -> Dict[str, Any]:
         result = model_to_dict(self)
 

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
+from django.utils.translation import gettext as _
 from django.core.handlers.wsgi import WSGIRequest
 from django.db import transaction
 from django.db.models import Prefetch, Q
@@ -24,17 +25,23 @@ from app.forms.recurrent_payments import (
 )
 
 
+from app.models.Bill import Bill
 from app.models.RecurrentPayment import RecurrentPayment
 from app.models.RecurrentPaymentPrice import RecurrentPaymentPrice
 
 from app.services import create_recurrent_payment_bills
-from app.utils.request import get_bool_from_request
+from app.utils.request import get_bool_from_request, get_date_from_request_or_bad_request
 
 class RecurrentPaymentListView(View):
     def get(self: RecurrentPaymentListView, request: WSGIRequest) -> HttpResponse:
 
-        price_prefetch = Prefetch("prices", queryset=RecurrentPaymentPrice.objects.filter(Q(valid_through=None) | Q(valid_through__gte=datetime.today().date()), valid_from__lte=datetime.today().date()))
-        recurrent_payments = RecurrentPayment.objects.filter(user=request.user).prefetch_related(price_prefetch)
+        bills_prefetch = Prefetch("bills", queryset=Bill.objects.order_by("-date"))
+
+        prices = RecurrentPaymentPrice.objects.filter(
+            Q(valid_through=None) | Q(valid_through__gte=date.today())
+        ).order_by("valid_from")
+        prices_prefetch = Prefetch("prices", queryset=prices)
+        recurrent_payments = RecurrentPayment.objects.filter(user=request.user).prefetch_related(prices_prefetch, bills_prefetch)
 
         context = {
             "recurrent_payments": recurrent_payments,

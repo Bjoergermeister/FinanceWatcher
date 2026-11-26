@@ -34,7 +34,7 @@ class Bill(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, db_column="user", related_name="bills")
     brand = models.ForeignKey(Brand, on_delete=models.SET_NULL, db_column='fk_brand', blank=True, null=True)
     address = models.ForeignKey(Address, on_delete=models.SET_NULL, db_column='fk_address', blank=True, null=True)
-    recurrent_payment = models.ForeignKey(RecurrentPayment, on_delete=models.SET_NULL, db_column="fk_recurrent_payment", null=True)
+    recurrent_payment = models.ForeignKey(RecurrentPayment, on_delete=models.SET_NULL, db_column="fk_recurrent_payment", null=True, related_name="bills")
 
     date = models.DateField(db_column="date")
     created = models.DateField(db_column="created", default=datetime.date.today)
