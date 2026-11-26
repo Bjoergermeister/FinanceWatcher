@@ -73,7 +73,7 @@
         <td><input type="checkbox"></td>
         <td>
           {% if bill.brand %}
-            <img src="{{ bill.brand.get_icon_url }}" alt="{{ bill.brand.name }} icon">
+            <img class="brand-logo" src="{{ bill.brand.get_icon_url }}" alt="{{ bill.brand.name }} icon">
           {% endif %}
         </td>
         <td>{{ bill.name }}</td>
@@ -83,7 +83,7 @@
         <td>
           {% for icon in bill_groups|get_item:bill.pk %}
             {% if icon is not None %}
-              <img src="{{ icon.get_url }}" title="{{ icon.get_name }}">
+              <img class="group-logo" src="{{ icon.get_url }}" title="{{ icon.get_name }}">
             {% endif %}
           {% endfor %}
         </td>

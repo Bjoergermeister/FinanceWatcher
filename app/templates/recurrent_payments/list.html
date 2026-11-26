@@ -68,7 +68,7 @@
         <td>{{ recurrent_payment.name }}</td>
         <td>
           {% if recurrent_payment.brand %}
-            <img src="{{ recurrent_payment.brand.get_icon_url }}" alt="{{ recurrent_payment.brand.name }} icon">
+            <img class="brand-logo" src="{{ recurrent_payment.brand.get_icon_url }}" alt="{{ recurrent_payment.brand.name }} icon">
           {% endif %}
         </td>
         <td>{{ recurrent_payment.frequency }}</td>
@@ -113,7 +113,7 @@
         <tr>
           <td colspan="7">
             <div id="no-bills-hint" class="mb-5">
-              <img src="{% static 'images/eye.svg' %}">
+              <img class="group-logo" src="{% static 'images/eye.svg' %}">
               <p>{% trans "You don\'t have any recurrent payments yet" %}</p>
             </div>
           </td>
@@ -232,41 +232,43 @@
 </dialog>
 
 <dialog id="edit-recurrent-payment-dialog">
-  <div class="content">
+  <div class="content d-flex flex-column">
     <header>
       <h1>{% trans 'Edit recurrent payment' %}</h1>
     </header>
-    <div class="body">
-      <form id="edit-recurrent-payment-form" onsubmit="onEditRecurrentPaymentFormSubmitted(event)">
-        {% csrf_token %}
-        <input name="id" type="hidden">
-        <div class="form-row">
-          <div class="col-md">
-            {{ edit_recurrent_payment_form.name|as_crispy_field }}
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="col-md-4">
-            {{ edit_recurrent_payment_form.frequency|as_crispy_field }}
-          </div>
-          <div class="col-md-4">
-            {{ edit_recurrent_payment_form.brand|as_crispy_field }}
-          </div>
-          <div class="col-md-4">
-            {{ edit_recurrent_payment_form.start_date|as_crispy_field }}
-          </div>
-        </div>
-
-        {{ recurrent_payment_prices_formset.management_form }}
+    <div class="body d-flex flex-column" style="flex: 1; min-height: 0">
+      <form id="edit-recurrent-payment-form" class="d-flex flex-column" style="flex: 1; min-height: 0" onsubmit="onEditRecurrentPaymentFormSubmitted(event)">
         <div>
+          {% csrf_token %}
+          <input name="id" type="hidden">
+          <div class="form-row">
+            <div class="col-md">
+              {{ edit_recurrent_payment_form.name|as_crispy_field }}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col-md-4">
+              {{ edit_recurrent_payment_form.frequency|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+              {{ edit_recurrent_payment_form.brand|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+              {{ edit_recurrent_payment_form.start_date|as_crispy_field }}
+            </div>
+          </div>
+  
+          {{ recurrent_payment_prices_formset.management_form }}
           <h5>{% trans 'Price History' %}</h5>
+        </div>
+        <div style="flex: 1; min-height: 0; overflow-y: auto">
           <table id="prices-history-table" class="table">
             <thead>
               <tr>
-                <th>{% trans 'Price' %}</th>
-                <th>{% trans 'Valid from' %}</th>
-                <th>{% trans 'Valid through' %}</th>
-                <th></th>
+                <th style="position: sticky; top: 0; z-index: 1;">{% trans 'Price' %}</th>
+                <th style="position: sticky; top: 0; z-index: 1;">{% trans 'Valid from' %}</th>
+                <th style="position: sticky; top: 0; z-index: 1;">{% trans 'Valid through' %}</th>
+                <th style="position: sticky; top: 0; z-index: 1;"></th>
               </tr>
             </thead>
             <tbody>

@@ -268,7 +268,8 @@ input[type="file"]:not(:empty) ~ label {
   height: 75px;
 }
 
-#bills-table img {
+table img.brand-logo,
+table img.group-logo {
   width: 32px;
   height: 32px;
 }
