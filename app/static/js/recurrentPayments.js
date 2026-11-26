@@ -175,3 +175,44 @@ async function onEditRecurrentPaymentFormSubmitted(event){
 
     sendSuccessNotification("Saving successful", "The recurrent payment was saved successfully");
 }
+
+/**
+ * @function onCancelRecurrentPaymentClicked
+ * Opens a dialog which lets user specify the date on which the recurrent payment should be cancelled
+ * @param {PointerEvent} event 
+ */
+async function onCancelRecurrentPaymentClicked(event){
+    event.preventDefault();
+
+    const cancelRecurrentPaymentDialog = document.getElementById("cancel-recurrent-payment-dialog");
+    
+    const idInput = cancelRecurrentPaymentDialog.querySelector("input[name='id']");
+    console.log(event.currentTarget.dataset);
+    idInput.value = event.currentTarget.dataset.id;
+
+    cancelRecurrentPaymentDialog.showModal();
+}
+
+/**
+ * @function onCancelRecurrentPaymentFormSubmitted
+ * Cancels a recurrent payment
+ * @param {SubmitEvent} event 
+ */
+async function onCancelRecurrentPaymentFormSubmitted(event){
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+
+    const id = formData.get("id");
+
+    removeFormErrors(form);
+    const result = await RecurrentPaymentAPI.cancel(id, formData);
+    if (result.success === false){
+        displayFormErrors(form, {__all__: [result.errors]});
+        sendErrorNotification("Cancellation failed", `Cancelling the recurrent payment has failed: ${result.errors}`);
+        return;
+    }
+
+    window.location.reload();
+}

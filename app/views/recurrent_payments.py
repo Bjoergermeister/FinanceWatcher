@@ -146,3 +146,21 @@ def change_recurrent_payment_price(request: WSGIRequest, recurrent_payment_id: i
         return HttpResponseBadRequest(exception)
 
     return HttpResponse()
+
+def cancel_recurrent_payment(request: WSGIRequest, recurrent_payment_id: int) -> HttpResponse:
+    cancellation_date = get_date_from_request_or_bad_request(request, "cancellation-date")
+
+    recurrent_payment = RecurrentPayment.objects.filter(pk=recurrent_payment_id, user=request.user).first()
+    if recurrent_payment is None:
+        return HttpResponseNotFound()
+
+    last_payment = recurrent_payment.bills.all().order_by("-date").first()
+    if last_payment is not None and last_payment.date > cancellation_date:
+        error_message_parameters = { "last_payment_date": last_payment.date.strftime("%d.%m.%Y") }
+        error_message = _("The cancellation date must be later than the date of the last payment: %(last_payment_date)s") % error_message_parameters
+        return HttpResponseBadRequest(error_message)
+
+    # Everything is ok, update the end date of the last price period
+    RecurrentPaymentPrice.objects.filter(recurrent_payment=recurrent_payment, valid_through=None).update(valid_through=cancellation_date)
+
+    return HttpResponse()

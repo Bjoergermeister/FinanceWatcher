@@ -26,6 +26,19 @@ class RecurrentPayment(models.Model):
     frequency = models.CharField(db_column="frequency", max_length=20)
     interval = models.IntegerField(db_column="interval", default=1)
 
+    @property
+    def is_expired(self: RecurrentPayment) -> bool:
+        # Since only prices which expire after the current date are loaded,
+        # there are no ongoing price periods if the list is empty,
+        # so the recurrent payment is expired
+        return len(self.prices.all()) == 0
+
+    @property
+    def is_expiring(self: RecurrentPayment) -> bool:
+        if self.is_expired:
+            return False
+
+        return self.prices.last().valid_through is not None
     def to_json(self: RecurrentPayment) -> Dict[str, Any]:
         result = model_to_dict(self)
 

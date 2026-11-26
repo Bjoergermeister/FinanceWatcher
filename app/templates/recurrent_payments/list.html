@@ -68,7 +68,17 @@
             title="{% trans 'Change price' %}"
             onclick="onChangeRecurrentPaymentPriceClicked(event)"
             data-id="{{ recurrent_payment.id }}"
-            ></i>
+          ></i>
+          {% if not recurrent_payment.is_expiring and not recurrent_payment.is_expired %}
+            <i
+              class="fa fa-ban mr-2 clickable"
+              title="{% trans 'Cancel recurrent payment' %}"
+              onclick="onCancelRecurrentPaymentClicked(event)"
+              data-id="{{ recurrent_payment.id }}"
+              data-next-payment="{{ recurrent_payment.get_next_payment_date|date:'Y.m.d' }}"
+            >
+            </i>
+          {% endif %}
           <i
             class="fa fa-pen clickable"
             title="Edit recurrent payment"
@@ -257,11 +267,50 @@
   </div>
 </dialog>
 
+<dialog id="cancel-recurrent-payment-dialog">
+  <div class="content">
+    <header>
+      <h1>{% trans 'Cancel recurrent payment' %}</h1>
+    </header>
+    <div class="body">
+      <form id="cancel-recurrent-payment-form" onsubmit="onCancelRecurrentPaymentFormSubmitted(event)">
+        {% csrf_token %}
+        <input type="hidden" name="id">
+        <div class="form-row">
+          <div class="col-md-12">
+            <div class="form-group">
+              <label class="requiredField">
+                {% trans 'Cancelation date' %}
+                <span class="asterikField">*</span>
+              </label>
+              <div>
+                <input type="date" name="cancellation-date" class="form-control dateinput" required>
+                <small>{% trans 'The day when the recurrent payment ends' %}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <footer>
+      <button class="btn btn-primary" form="cancel-recurrent-payment-form">
+        <i class="fa fa-save mr-2"></i>
+        {% trans 'Save' %}
+      </button>
+      <button class="btn btn-secondary">
+        <i class="fa fa-xmark mr-2"></i>
+        {% trans 'Cancel' %}
+      </button>
+    </footer>
+  </div>
+</dialog>
+
 <script>
   const CREATE_RECURRENT_PAYMENT_URL = "{% url 'recurrent_payments' %}";
   const GET_RECURRENT_PAYMENT_URL = "{% url 'recurrent_payment' 0 %}";
   const EDIT_RECURRENT_PAYMENT_URL = "{% url 'recurrent_payment' 0 %}";
   const CHANGE_RECURRENT_PAYMENT_PRICE_URL = "{% url 'change_recurrent_payment_price' 0 %}";
+  const CANCEL_RECURRENT_PAYMENT_URL = "{% url 'cancel_recurrent_payment' 0 %}"
   const CSRF_MIDDLEWARE_TOKEN = "{{ csrf_token }}";
 
   function onCreateRecurrentPaymentClicked(event){

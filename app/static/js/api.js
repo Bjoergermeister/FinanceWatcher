@@ -339,6 +339,12 @@ class RecurrentPaymentAPI {
     const options = getOptions("POST", data);
     return await makeRequest(url, options);
   }
+
+  static async cancel(recurrentPaymentId, data){
+    const url = CANCEL_RECURRENT_PAYMENT_URL.replace(/\d+/g, recurrentPaymentId);
+    const options = getOptions("POST", data);
+    return await makeRequest(url, options);
+  }
 }
 
 // ####################################################################################

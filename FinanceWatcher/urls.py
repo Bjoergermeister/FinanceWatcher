@@ -65,6 +65,7 @@ urlpatterns = [
     path("recurrent_payments", recurrent_payments.RecurrentPaymentListView.as_view(), name="recurrent_payments"),
     path("recurrent_payment/<int:recurrent_payment_id>", recurrent_payments.RecurrentPaymentDetailView.as_view(), name="recurrent_payment"),
     path("recurrent_payment/<int:recurrent_payment_id>/change", recurrent_payments.change_recurrent_payment_price, name="change_recurrent_payment_price"),
+    path("recurrent_payment/<int:recurrent_payment_id>/cancel", recurrent_payments.cancel_recurrent_payment, name="cancel_recurrent_payment"),
 
     # Admin
     path("test/bugsink", test.bugsink, name="admin_bugsink_test"),
