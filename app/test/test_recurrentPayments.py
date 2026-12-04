@@ -4,10 +4,12 @@ from datetime import date, timedelta
 
 from app.models.Bill import Bill
 from app.models.Brand import Brand
+from app.models.Position import Position
 from app.models.RecurrentPayment import RecurrentPayment, RecurrentPaymentFrequencies
 from app.models.RecurrentPaymentPrice import RecurrentPaymentPrice
 
 from app.management.commands.createrecurrentpayments import Command as CreateRecurrentPaymentsCommand
+from app.services import create_recurrent_payment_bills
 from app.test import FinanceWatcherTestCase, get_test_user
 
 class CreateRecurrentPaymentsTestCase(FinanceWatcherTestCase):
@@ -488,3 +490,26 @@ class CreateRecurrentPaymentsTestCase(FinanceWatcherTestCase):
         self.assertEqual(bill.recurrent_payment_id, payment.pk)
         self.assertEqual(bill.total, payment.prices.first().price)
         self.assertEqual(bill.brand_id, brand.pk)
+
+class CreateRecurrentPaymentBillsTestCase(FinanceWatcherTestCase):
+    def test_test(self: CreateRecurrentPaymentBillsTestCase) -> None:
+        start_date = date.today() - timedelta(days=120)
+
+        payment = RecurrentPayment.objects.create(
+            user=get_test_user(),
+            name="test",
+            frequency=RecurrentPaymentFrequencies.MONTHLY,
+            interval=0,
+            start_date=start_date
+        )
+
+        RecurrentPaymentPrice.objects.create(
+            recurrent_payment=payment,
+            price=100.0,
+            valid_from=start_date,
+            valid_through=None
+        )
+
+        create_recurrent_payment_bills(payment, 100.0, start_date)
+        self.assertEqual(Bill.objects.filter(recurrent_payment_id=payment.pk).count(), 4)
+        self.assertEqual(Position.objects.filter(bill__in=Bill.objects.filter(recurrent_payment_id=payment.pk)).count(), 4)
